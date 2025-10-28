@@ -1,0 +1,87 @@
+# Set the BASE_URL variable
+@BASE_URL = http://localhost:9011
+
+### Test Case 1: Get all targets (GET /targets)
+GET {{BASE_URL}}/targets
+
+### Test Case 2: Get a specific target by ID (GET /targets/{targetId})
+GET {{BASE_URL}}/targets/1
+
+### Test Case 3: Get a non-existing target (GET /targets/{targetId})
+GET {{BASE_URL}}/targets/999
+
+### Test Case 4: Create a new target (POST /targets)
+POST {{BASE_URL}}/targets
+Content-Type: application/json
+
+{
+  "companyName": "New Corp",
+  "domain": "newcorp.com",
+  "location": "Paris",
+  "employees": 500,
+  "servers": 20,
+  "revenue": 2000000.0
+}
+
+### Test Case 5: Create a new target with missing data (POST /targets)
+POST {{BASE_URL}}/targets
+Content-Type: application/json
+
+{
+  "companyName": "Invalid Corp",
+  "domain": "",
+  "location": "Berlin",
+  "employees": -100,
+  "servers": 10,
+  "revenue": -500000.0
+}
+
+### Test Case 6: Update an existing target (PUT /targets/{targetId})
+PUT {{BASE_URL}}/targets/1
+Content-Type: application/json
+
+{
+  "companyName": "Updated Corp",
+  "domain": "updatedcorp.com",
+  "location": "London",
+  "employees": 400,
+  "revenue": 1500000.0
+}
+
+### Test Case 7: Attempt to update a target with missing data (PUT /targets/{targetId})
+PUT {{BASE_URL}}/targets/2
+Content-Type: application/json
+
+{
+  "companyName": "Updated Corp",
+  "domain": "",
+  "location": "London",
+  "employees": 400,
+  "servers": 25,
+  "revenue": 1500000.0
+}
+
+### Test Case 8: Delete a target (DELETE /targets/{targetId})
+DELETE {{BASE_URL}}/targets/2
+
+### Test Case 9: Delete a non-existing target (DELETE /targets/{targetId})
+DELETE {{BASE_URL}}/targets/999
+
+### Test Case 10: Increase the number of servers for a target (PATCH /targets/{targetId}/increase-servers)
+PATCH {{BASE_URL}}/targets/1/increase-servers
+
+### Test Case 11: Decrease the number of servers for a target (PATCH /targets/{targetId}/decrease-servers)
+PATCH {{BASE_URL}}/targets/1/decrease-servers
+
+### Test Case 12: Attempt to decrease servers when already at zero (PATCH /targets/{targetId}/decrease-servers)
+PATCH {{BASE_URL}}/targets/3/decrease-servers
+
+### Test Case 13: Attempt to increase servers for a non-existing target (PATCH /targets/{targetId}/increase-servers)
+PATCH {{BASE_URL}}/targets/999/increase-servers
+
+### Test Case 14: Attempt to decrease servers for a non-existing target (PATCH /targets/{targetId}/decrease-servers)
+PATCH {{BASE_URL}}/targets/999/decrease-servers
+
+### Test Case 15: Get the colocated target
+GET {{BASE_URL}}/targets/colocated
+

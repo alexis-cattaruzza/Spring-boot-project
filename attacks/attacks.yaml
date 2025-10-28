@@ -1,0 +1,316 @@
+openapi: 3.0.0
+info:
+  title: Service attacks
+  description: API pour la gestion des attaques dans la plateforme Vinci Cyber Intelligence.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8084
+    description: Serveur local
+
+paths:
+  /attacks:
+    get:
+      summary: Liste toutes les attaques
+      description: Récupère une liste de toutes les attaques enregistrées dans la plateforme.
+      responses:
+        '200':
+          description: Renvoie la liste des attaques
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Attack'
+    post:
+      summary: Crée une nouvelle attaque
+      description:
+        Permet de créer une nouvelle attaque.
+        L'ID de l'attaque sera autogénéré.
+        À sa création, l'attaque aura le statut "planifiée".
+        Les identifiants des serveurs et exploits associés et les notes ne sont pas encore connus.
+        Vérifie que l'ID de la cible correspondent bien à une cible existante dans le service targets.
+      requestBody:
+        required: true
+        description:
+          Identifiant de la cible à attaquer.
+          L'identifiant de la cible doit correspondre à une cible existante.
+        content:
+          application/json:
+            schema:
+              type: integer
+              example: 54321
+      responses:
+        '201':
+          description: L'attaque a été créée
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    description: Identifiant de l'attaque
+                  targetId:
+                    type: integer
+                    description: Identifiant de la cible de l'attaque
+                example:
+                  id: 98765
+                  targetId: 54321
+        '400':
+          description: Les données de l'attaque sont manquantes ou incorrectes
+
+  /attacks/{attackId}:
+    parameters:
+      - name: attackId
+        in: path
+        required: true
+        description: Identifiant de l'attaque
+        schema:
+          type: string
+          example: 98765
+    get:
+      summary: Consulte les détails d'une attaque
+      description: Récupère les détails d'une attaque spécifique en utilisant son ID.
+      responses:
+        '200':
+          description: Détails de l'attaque
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Attack'
+        '404':
+          description: Aucune attaque trouvée pour cet ID
+    delete:
+      summary: Supprime une attaque
+      description: Supprime une attaque spécifique en utilisant son ID.
+      responses:
+        '204':
+          description: L'attaque a été supprimée
+        '404':
+          description: Aucune attaque trouvée pour cet ID
+
+  /attacks/{attackId}/notes:
+    patch:
+      summary: Modifie les notes de l'attaque
+      description: Modifie les notes d'une attaque spécifique en utilisant son ID.
+      parameters:
+        - name: attackId
+          in: path
+          required: true
+          description: Identifiant de l'attaque
+          schema:
+            type: string
+            example: 98765
+      requestBody:
+        required: true
+        description: Nouvelles notes de l'attaque
+        content:
+          application/json:
+            schema:
+              type: string
+              example: "Nécessite une connexion SSH pour accéder au serveur cible."
+      responses:
+        '204':
+          description: Les notes de l'attaque ont été modifiées
+        '404':
+          description: Aucune attaque trouvée pour cet ID
+
+  /attacks/{attackId}/server:
+    patch:
+      summary: Ajoute un serveur à attaquer
+      description:
+        Ajoute un serveur à attaquer pour une attaque spécifique.
+        Vérifie que le serveur existe et est validé dans le service servers.
+      parameters:
+        - name: attackId
+          in: path
+          required: true
+          description: Identifiant de l'attaque
+          schema:
+            type: string
+            example: 98765
+      requestBody:
+        required: true
+        description: Identifiant du serveur à attaquer.
+        content:
+          application/json:
+            schema:
+              type: integer
+              example: 12345
+      responses:
+        '204':
+          description: Serveur ajouté à l'attaque
+        '400':
+          description: Serveur non existant ou validé
+        '404':
+          description: Attaque non trouvé
+
+  /attacks/{attackId}/exploit:
+    patch:
+      summary: Ajoute un exploit à utiliser
+      description:
+        Ajoute un exploit à utiliser pour une attaque spécifique.
+        Vérifie que l'exploit existe et est validé dans le service exploits.
+      parameters:
+        - name: attackId
+          in: path
+          required: true
+          description: Identifiant de l'attaque
+          schema:
+            type: string
+            example: 98765
+      requestBody:
+        required: true
+        description: Identifiant de l'exploit à utiliser.
+        content:
+          application/json:
+            schema:
+              type: integer
+              example: 54321
+      responses:
+        '204':
+          description: Exploit ajouté à l'attaque
+        '400':
+          description: Exploit non existant ou validé
+        '404':
+          description: Attaque non trouvé
+
+  /attacks/{attackId}/launch:
+    post:
+      summary: Lance l'attaque
+      description:
+        Lance une attaque spécifique en utilisant son ID.
+        L'attaque doit avoir un serveur et un exploit définis.
+        L'attaque doit être en statut "planifiée".
+      parameters:
+        - name: attackId
+          in: path
+          required: true
+          description: Identifiant de l'attaque
+          schema:
+            type: string
+            example: 98765
+      responses:
+        '204':
+          description: L'attaque a été lancée
+        '400':
+          description: Serveur ou exploit non défini ou attaque déjà lancée
+        '404':
+          description: Aucune attaque trouvée pour cet ID
+
+  /attacks/{attackId}/result:
+    post:
+      summary: Enregistre le résultat de l'attaque
+      description:
+        Enregistre le résultat d'une attaque spécifique en utilisant son ID.
+        L'attaque doit être en statut "en cours".
+      parameters:
+        - name: attackId
+          in: path
+          required: true
+          description: Identifiant de l'attaque
+          schema:
+            type: string
+            example: 98765
+      requestBody:
+        required: true
+        description: Résultat de l'attaque
+        content:
+          application/json:
+            schema:
+              type: string
+              enum:
+                - terminée
+                - échouée
+              example: échouée
+      responses:
+        '204':
+          description: Résultat de l'attaque enregistré
+        '400':
+          description: L'attaque n'était pas en cours, ou le résultat fourni est incorrect
+        '404':
+          description: Aucune attaque trouvée pour cet ID
+
+  /attacks/target/{targetId}:
+    delete:
+      summary: Supprime les attaques liées à une cible
+      description: Supprime toutes les attaques associées à une cible spécifique.
+      parameters:
+        - name: targetId
+          in: path
+          required: true
+          description: Identifiant de la cible
+          schema:
+            type: string
+            example: 54321
+      responses:
+        '204':
+          description: Les attaques ont été supprimées
+
+  /attacks/server/{serverId}:
+    delete:
+      summary: Supprime les attaques liées à un serveur
+      description: Supprime toutes les attaques associées à un serveur spécifique.
+      parameters:
+        - name: serverId
+          in: path
+          required: true
+          description: Identifiant du serveur
+          schema:
+            type: string
+            example: 67890
+      responses:
+        '204':
+          description: Les attaques ont été supprimées
+
+  /attacks/exploit/{exploitId}:
+    delete:
+      summary: Supprime les attaques liées à un exploit
+      description: Supprime toutes les attaques associées à un exploit spécifique.
+      parameters:
+        - name: exploitId
+          in: path
+          required: true
+          description: Identifiant de l'exploit
+          schema:
+            type: string
+            example: 12345
+      responses:
+        '204':
+          description: Les attaques ont été supprimées
+
+components:
+  schemas:
+    Attack:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Identifiant unique de l'attaque
+        targetId:
+          type: integer
+          description: Identifiant de la cible de l'attaque
+        serverId:
+          type: integer
+          description: Identifiant du serveur de la cible de l'attaque
+        exploitId:
+          type: integer
+          description: Identifiant de l'exploit utilisé pour l'attaque
+        status:
+          type: string
+          description: Statut de l'attaque
+          enum:
+            - planifiée
+            - en cours
+            - terminée
+            - échouée
+        notes:
+          type: string
+          description: Notes supplémentaires sur l'attaque
+      example:
+        id: 98765
+        targetId: 54321
+        serverId: 67890
+        exploitId: 12345
+        status: "planifiée"
+        notes: "Nécessite une connexion VPN pour accéder au serveur cible."

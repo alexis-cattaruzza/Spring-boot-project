@@ -1,0 +1,195 @@
+
+# USERS #
+
+### Register a new user
+POST http://localhost:8080/users
+Content-Type: application/json
+
+{
+  "email": "new_user@example.com",
+  "password": "password123",
+  "name": "New User"
+}
+
+### Register a new user with missing fields
+POST http://localhost:8080/users
+Content-Type: application/json
+
+{
+  "email": "",
+  "password": "",
+  "name": ""
+}
+
+### Get a user by ID
+GET http://localhost:8080/users/1
+Authorization: Bearer {{auth_token}}
+
+### Get a user by email
+POST http://localhost:8080/users
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "email": "example@example.com"
+}
+
+### Update user name
+PATCH http://localhost:8080/users/1/name
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "name": "Updated Name"
+}
+
+### Update user role
+PATCH http://localhost:8080/users/1/role
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "role": "ADMIN"
+}
+
+### Update user password
+PATCH http://localhost:8080/users/1/password
+Authorization: Bearer {{auth_token}}
+
+{
+  "oldPassword": "oldpassword123",
+  "newPassword": "newpassword123"
+}
+
+### Delete a user
+DELETE http://localhost:8080/users/1
+Authorization: Bearer {{auth_token}}
+
+# LOGIN #
+
+### Login with valid credentials
+POST http://localhost:8080/login
+Content-Type: application/json
+
+{
+  "email": "example@example.com",
+  "password": "password123"
+}
+
+> {% client.global.set("auth_token", response.body); %}
+
+### Login with invalid credentials
+POST http://localhost:8080/login
+Content-Type: application/json
+
+{
+  "email": "wrong@example.com",
+  "password": "wrongpassword"
+}
+
+### Get all targets with filters
+GET http://localhost:8080/target?minServers=5&minRevenue=1000000
+Authorization: Bearer {{auth_token}}
+
+### Create a new target
+POST http://localhost:8080/target
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "companyName": "Company Inc.",
+  "domain": "company.com",
+  "location": "New York",
+  "employees": 500,
+  "revenue": 1000000
+}
+
+### Get a specific target
+GET http://localhost:8080/targets/1
+Authorization: Bearer {{auth_token}}
+
+### Update a target
+PUT http://localhost:8080/targets/1
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "companyName": "Updated Company",
+  "domain": "updatedcompany.com",
+  "location": "San Francisco",
+  "employees": 600,
+  "revenue": 2000000
+}
+
+### Delete a target
+DELETE http://localhost:8080/targets/1
+Authorization: Bearer {{auth_token}}
+
+# SERVERS #
+
+### Get all servers of a target
+GET http://localhost:8080/targets/1/servers
+Authorization: Bearer {{auth_token}}
+
+### Create a server
+POST http://localhost:8080/servers
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "ipAddress": "192.168.1.1",
+  "targetId": 1,
+  "serverType": "Application",
+  "technology": "Java"
+}
+
+### Get a specific server
+GET http://localhost:8080/servers/1
+Authorization: Bearer {{auth_token}}
+
+### Update a server
+PUT http://localhost:8080/servers/1
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "ipAddress": "192.168.1.2",
+  "serverType": "Database",
+  "technology": "PostgreSQL"
+}
+
+### Delete a server
+DELETE http://localhost:8080/servers/1
+Authorization: Bearer {{auth_token}}
+
+# ATTACKS #
+
+### Get all attacks
+GET http://localhost:8080/attacks
+Authorization: Bearer {{auth_token}}
+
+### Create a new attack
+POST http://localhost:8080/attacks
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "targetId": 1
+}
+
+### Get a specific attack
+GET http://localhost:8080/attacks/1
+Authorization: Bearer {{auth_token}}
+
+### Delete an attack
+DELETE http://localhost:8080/attacks/1
+Authorization: Bearer {{auth_token}}
+
+### Update attack notes
+PATCH http://localhost:8080/attacks/1/notes
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "note": "Updated notes"
+}

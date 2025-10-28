@@ -1,0 +1,111 @@
+@baseUrl=http://localhost:8085
+
+
+# GET user by they email
+
+### Récupérer un utilisateur pars son email
+GET {{baseUrl}}/users?email=john.doe@example.com
+
+### Récupérer un utilisateur sens email
+GET {{baseUrl}}/users?email=
+### Récupérer un utilisateur sens email
+GET {{baseUrl}}/users
+
+### Récupérer un utilisateur pars un email inexistant
+GET {{baseUrl}}/users?email=ukn.ukn@example.com
+
+
+
+# POST create user
+
+### Créer un utilisateur
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+    "name": "test",
+    "email": "test@gmail.com",
+    "password": "test"
+}
+
+### Créer un utilisateur avec des données manquantes
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+  "password": "user"
+}
+
+### Créer un utilisateur existant
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+  "name": "user",
+  "email": "user@user.com",
+  "password": "user"
+}
+
+
+
+
+###
+# GET User by they id
+
+### Recupérer un utilisateur par son id
+GET {{baseUrl}}/users/1
+
+### Recupérer un utilisateur par un id inexistant
+GET {{baseUrl}}/users/1000
+
+
+
+# DELETE User by they id
+
+### Supprimer un utilisateur
+DELETE {{baseUrl}}/users/1
+
+
+### Supprimer un utilisateur inexistant
+DELETE {{baseUrl}}/users/1000
+
+
+
+# PATCH User by they id
+### Modifier un nom d'utilisateur
+PATCH {{baseUrl}}/users/1/name
+Content-Type: text/plain
+
+uuuuuuuuuuuser
+
+### Modifier un nom d'utilisateur avec un nom vide
+PATCH {{baseUrl}}/users/1/name
+
+### Modifier un nom d'utilisateur avec un id inexistant
+PATCH {{baseUrl}}/users/1000000/name
+Content-Type: text/plain
+
+uuuuuuuuuuuser
+
+
+
+###
+# PATCH User by they id
+
+### Modifier le role d'un utilisateur
+PATCH {{baseUrl}}/users/1/role
+Content-Type: text/plain
+
+admin
+
+### Modifier le role d'un utilisateur avec un role inexistant
+PATCH {{baseUrl}}/users/1/role
+Content-Type: text/plain
+
+unknownRole
+
+### Modifier le role d'un utilisateur avec un id inexistant
+PATCH {{baseUrl}}/users/1000000/role
+Content-Type: text/plain
+
+admin

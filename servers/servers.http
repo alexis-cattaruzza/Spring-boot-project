@@ -1,0 +1,149 @@
+@baseUrl=http://localhost:8083
+
+# POST servers #
+
+### Create a new server (check if the targetId exists)
+POST {{baseUrl}}/servers
+Content-Type: application/json
+
+{
+  "ipAddress": "192.168.1.1",
+  "targetId": 1,
+  "serverType": "web",
+  "technology": "Apache"
+}
+
+
+### Create a new server with an unexisting targetId
+POST {{baseUrl}}/servers
+Content-Type: application/json
+
+{
+  "ipAddress": "192.168.1.1",
+  "targetId": 54321,
+  "serverType": "web",
+  "technology": "Apache"
+}
+
+###
+# GET servers #
+
+### Get a server by id (executed after the create request)
+GET {{baseUrl}}/servers/1
+
+### Get a server by id with an unexisting id
+GET {{baseUrl}}/servers/54321
+
+###
+# PUT servers #
+
+### Update a server by id (executed after the create request)
+PUT {{baseUrl}}/servers/1
+Content-Type: application/json
+
+{
+  "id": 1,
+  "ipAddress": "192.168.1.2",
+  "targetId": 1,
+  "serverType": "web",
+  "technology": "Apache",
+  "validated": false
+}
+
+### Update a server by id with an unexisting id
+PUT {{baseUrl}}/servers/54321
+Content-Type: application/json
+
+{
+  "id": 67890,
+  "ipAddress": "192.168.1.1",
+  "targetId": 54321,
+  "serverType": "web",
+  "technology": "Apache",
+  "validated": false
+}
+
+### Update a server with empty data
+PUT {{baseUrl}}/servers/1
+Content-Type: application/json
+
+{
+  "id": 1,
+  "ipAddress": "",
+  "targetId": 1,
+  "serverType": "",
+  "technology": "",
+  "validated": false
+}
+
+### Update a server with invalid data (different id, targetId, validated)
+PUT {{baseUrl}}/servers/1
+Content-Type: application/json
+
+{
+  "id": 67890,
+  "ipAddress": "192.168.1.1",
+  "targetId": 54321,
+  "serverType": "web",
+  "technology": "Apache",
+  "validated": true
+}
+
+###
+# DELETE servers #
+
+#######
+
+### Delete a server by id (executed after the create request)
+DELETE {{baseUrl}}/servers/1
+
+### Check if the server was deleted
+GET {{baseUrl}}/servers/1
+
+### Check if attacks linked to the server were deleted (in other service)
+GET http://localhost:8084/attacks
+
+### Check if the number of server in the target was decreased (in other service)
+GET http://localhost:9011/targets/1
+
+#######
+
+### Delete a server by id with an unexisting id
+DELETE {{baseUrl}}/servers/54321
+
+###
+# PATCH validate server #
+
+####### Remake the create request (id of the new server is 2)
+
+### Validate a server by id (executed after the create request)
+PATCH {{baseUrl}}/servers/2/validate
+
+### Check if the server was validated
+GET {{baseUrl}}/servers/2
+
+#######
+
+### Validate a server already validated
+PATCH {{baseUrl}}/servers/2/validate
+
+### Validate a server by id with an unexisting id
+PATCH {{baseUrl}}/servers/54321/validate
+
+###
+# GET servers list by targetId #
+
+### Get servers list by targetId (check if the targetId exists)
+GET {{baseUrl}}/servers/target/1
+
+###
+# DELETE servers by targetId #
+
+### Delete servers by targetId (check if the targetId exists)
+DELETE {{baseUrl}}/servers/target/1
+
+### Check if the servers were deleted
+GET {{baseUrl}}/servers/target/1
+
+
+

@@ -1,0 +1,98 @@
+# Set the BASE_URL variable
+@BASE_URL = http://localhost:8082
+
+### GET /targets without filters
+GET {{BASE_URL}}/targets
+
+### GET /targets with filters (minServers et minRevenue)
+GET {{BASE_URL}}/targets?minServers=10&minRevenue=1000000
+
+### Create a new target
+POST {{BASE_URL}}/targets
+Content-Type: application/json
+
+{
+  "companyName": "CyberCorp",
+  "domain": "cybercorp.com",
+  "location": "Paris, France",
+  "employees": 500,
+  "revenue": 1000000
+}
+
+### Create a new target with missing field
+POST {{BASE_URL}}/targets
+Content-Type: application/json
+
+{
+  "companyName": "CyberCorp",
+  "domain": "cybercorp.com",
+  "location": "",
+  "employees": 500,
+  "revenue": 1000000
+}
+
+### Get target with id=1
+GET {{BASE_URL}}/targets/1
+
+### Get target with non-existing id=999
+GET {{BASE_URL}}/targets/999
+
+### Update a target with id=1
+PUT {{BASE_URL}}/targets/1
+Content-Type: application/json
+
+{
+  "companyName": "updatedCorp",
+  "domain": "updatedcorp.com",
+  "location": "Paris, France",
+  "employees": 550,
+  "servers": 5,
+  "revenue": 1000000
+}
+
+### Update a target with wrong servers number
+PUT {{BASE_URL}}/targets/1
+Content-Type: application/json
+
+{
+  "companyName": "Corp",
+  "domain": "corp.com",
+  "location": "Lille, France",
+  "employees": 550,
+  "servers": 10,
+  "revenue": 1000000
+}
+
+### Update a target with non-existing id=40
+PUT {{BASE_URL}}/targets/40
+Content-Type: application/json
+
+{
+  "companyName": "Corp",
+  "domain": "corp.com",
+  "location": "Lille, France",
+  "employees": 550,
+  "servers": 10,
+  "revenue": 1000000
+}
+
+### Delete a target and attacks and servers attached (create a server and an attack before)
+DELETE {{BASE_URL}}/targets/1
+
+### Get target with id=1
+GET {{BASE_URL}}/targets/1
+
+### Increase number of servers of target 1
+PATCH {{BASE_URL}}/targets/1/increase-servers
+
+### Increase numbre of servers of a non-existing target
+PATCH {{BASE_URL}}/targets/999/increase-servers
+
+### Decrease number of servers of target 1
+PATCH {{BASE_URL}}/targets/1/decrease-servers
+
+### Decrease numbre of servers of a non-existing target
+PATCH {{BASE_URL}}/targets/999/decrease-servers
+
+### Get colocated servers (create multiple servers before)
+GET {{BASE_URL}}/targets/colocated

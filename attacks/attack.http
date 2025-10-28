@@ -1,0 +1,86 @@
+# /!\ Utiliser avec les MOCK /!\
+
+### GET all Attacks
+GET http://localhost:8084/attacks
+
+### Create Attack with Target ID 1 (réussi)
+POST http://localhost:8084/attacks
+Content-Type: application/json
+
+1
+
+### Create Attack with Target ID 1 (réussi)
+POST http://localhost:8084/attacks
+Content-Type: application/json
+
+1
+
+### Create Attack with Target ID 2 (réussi)
+POST http://localhost:8084/attacks
+Content-Type: application/json
+
+2
+
+### Create Attack with Target ID 1 (rate)
+POST http://localhost:8084/attacks
+Content-Type: application/json
+
+2
+
+### GET Attack by ID
+GET http://localhost:8084/attacks/1
+
+### Delete Attack by ID
+DELETE http://localhost:8084/attacks/3
+
+### Change note of an attack
+PATCH http://localhost:8084/attacks/1/notes
+Content-Type: application/json
+
+"Test"
+
+### Add server of an attack (réussi)
+PATCH http://localhost:8084/attacks/1/server
+Content-Type: application/json
+
+200
+
+
+### Add exploit of an attack (réussi)
+PATCH http://localhost:8084/attacks/1/exploit
+Content-Type: application/json
+
+200
+
+### Lancer une attaque
+POST http://localhost:8084/attacks/1/launch
+
+### Enregistrer le resultat d'une attaque réussie (réussi)
+POST http://localhost:8084/attacks/1/result
+Content-Type: application/json
+
+"terminée"
+
+### Enregistrer le resultat d'une attaque échouée (rate)
+POST http://localhost:8084/attacks/2/result
+Content-Type: application/json
+
+"échouée"
+
+### Delete Attacks by Target ID
+DELETE http://localhost:8084/attacks/target/1
+
+### Delete Attacks by Server ID
+DELETE http://localhost:8084/attacks/server/200
+
+### Delete Attacks by Exploit ID
+DELETE http://localhost:8084/attacks/exploit/200
+
+### Test GET Exploit
+GET http://localhost:8081/exploits/200
+
+### Test GET Server
+GET http://localhost:8083/servers/200
+
+### Test GET Target
+GET http://localhost:8084/targets/1

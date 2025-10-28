@@ -1,0 +1,137 @@
+@baseUrl=http://localhost:8086
+
+# POST register #
+
+### Register a new user
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "example@example.com",
+  "password": "example"
+}
+
+### Register a new user with an existing email (executed after the previous request)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "example@example.com",
+  "password": "example"
+}
+
+### Register a new user with an empty email and password
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "",
+  "password": ""
+}
+
+###
+# POST login #
+
+### Login with an existing user (executed after the register request)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "example@example.com",
+  "password": "example"
+}
+
+> {%  client.global.set("auth_token", response.body); %}
+
+### Login with an unexisting user
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "example2@example2.com",
+  "password": "example2"
+}
+
+
+### Login with empty email and password
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "",
+  "password": ""
+}
+
+###
+# POST verify token #
+
+### Verify token with a valid token (executed after the login request)
+POST {{baseUrl}}/auth/verify-token
+Content-Type: text/plain
+
+{{auth_token}}
+
+### Verify token with an invalid token
+POST {{baseUrl}}/auth/verify-token
+Content-Type: text/plain
+
+invalid_token
+
+### Verify token with an empty token
+POST {{baseUrl}}/auth/verify-token
+Content-Type: text/plain
+
+###
+# Change password #
+
+### Change password with valid data
+PATCH {{baseUrl}}/auth/change-password
+Content-Type: application/json
+
+{
+  "email": "example@example.com",
+  "oldPassword": "example",
+  "newPassword": "examplemodify"
+}
+
+### Change password with invalid old password
+PATCH {{baseUrl}}/auth/change-password
+Content-Type: application/json
+
+{
+  "email": "example@example.com",
+  "oldPassword": "examplenotvalid",
+  "newPassword": "examplemodify"
+}
+
+### Change password with invalid data
+PATCH {{baseUrl}}/auth/change-password
+Content-Type: application/json
+
+{
+  "email": "",
+  "oldPassword": "",
+  "newPassword": ""
+}
+
+###
+# DELETE user credentials #
+
+### Delete user credentials with valid data
+DELETE {{baseUrl}}/auth/delete
+Content-Type: text/plain
+
+example@example.com
+
+### Delete user credentials with unexisting email
+DELETE {{baseUrl}}/auth/delete
+Content-Type: text/plain
+
+unexisting@email.com
+
+### Delete user credentials with empty email
+DELETE {{baseUrl}}/auth/delete
+Content-Type: text/plain
+
+
+

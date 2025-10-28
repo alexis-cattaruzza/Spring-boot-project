@@ -1,0 +1,193 @@
+openapi: 3.0.0
+info:
+  title: Service users
+  description: API pour la gestion des utilisateurs dans la plateforme Vinci Cyber Intelligence.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8085
+    description: Serveur local
+
+paths:
+  /users:
+    get:
+      summary: Trouve un utilisateur sur base de son email
+      description: Récupère les détails d'un utilisateur spécifique en utilisant son email.
+      parameters:
+        - name: email
+          in: query
+          required: true
+          description: Email de l'utilisateur
+          schema:
+            type: string
+            example: "john.doe@example.com"
+      responses:
+        '200':
+          description: Renvoie les données de l'utilisateur correspondant à cet email
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: Le paramètre email est manquant
+        '404':
+          description: Aucun utilisateur trouvé pour cet email
+
+    post:
+      summary: Crée un nouvel utilisateur
+      description: 
+        Permet de créer un nouvel utilisateur. 
+        L'ID de l'utilisateur sera autogénéré. Son rôle sera "user". 
+        Les credentials de l'utilisateur sont également créés dans le service authentication.
+      requestBody:
+        required: true
+        description: 
+          Données de l'utilisateur à enregistrer. 
+          Doit inclure un nom, un email, et un mot de passe.
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: Nom de l'utilisateur
+                email:
+                  type: string
+                  description: Email de l'utilisateur
+                password:
+                  type: string
+                  description: Mot de passe de l'utilisateur
+              example:
+                name: "John Doe"
+                email: "john.doe@example.com"
+                password: "password123"
+      responses:
+        '201':
+          description: L'utilisateur a été créé, renvoie ses données y compris son ID autogénéré
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: Les données de l'utilisateur sont manquantes ou incorrectes
+        '409':
+          description: Un utilisateur existe déjà avec cet email
+
+  /users/{userId}:
+    parameters:
+      - name: userId
+        in: path
+        required: true
+        description: ID de l'utilisateur
+        schema:
+          type: string
+          example: 1
+
+    get:
+      summary: Consulte les détails d'un utilisateur
+      description: Récupère les détails d'un utilisateur spécifique en utilisant son ID.
+      responses:
+        '200':
+          description: Renvoie les détails de l'utilisateur correspondant à cet ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '404':
+          description: Aucun utilisateur trouvé pour cet ID
+
+    delete:
+      summary: Supprime un utilisateur
+      description: 
+        Supprime un utilisateur spécifique en utilisant son ID. 
+        Cette opération supprime également ses credentials dans le service authentication et tous les exploits qu'il a créé dans le service exploits, pour assurer la consistance des données.
+      responses:
+        '204':
+          description: L'utilisateur et les credentials et exploits associés ont été supprimés
+        '404':
+          description: Aucun utilisateur trouvé pour cet ID
+
+  /users/{userId}/name:
+    patch:
+      summary: Modifie le nom d'un utilisateur
+      description: Permet de modifier le nom d'un utilisateur existant.
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          description: ID de l'utilisateur
+          schema:
+            type: string
+            example: 1
+      requestBody:
+        required: true
+        description: Nouveau nom de l'utilisateur
+        content:
+          text/plain:
+            schema:
+              type: string
+              example: "Jane Doe"
+      responses:
+        '204':
+          description: Le nom de l'utilisateur a été modifié
+        '400':
+          description: Le nom de l'utilisateur est manquant ou incorrect
+        '404':
+          description: Aucun utilisateur trouvé pour cet ID
+
+  /users/{userId}/role:
+    patch:
+      summary: Modifie le rôle d'un utilisateur
+      description: Permet de modifier le rôle d'un utilisateur existant.
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          description: ID de l'utilisateur
+          schema:
+            type: string
+            example: 1
+      requestBody:
+        required: true
+        description: Nouveau rôle de l'utilisateur
+        content:
+          text/plain:
+            schema:
+              type: string
+              enum:
+                - admin
+                - user
+              example: "admin"
+      responses:
+        '204':
+          description: Le rôle de l'utilisateur a été modifié
+        '400':
+          description: Le rôle de l'utilisateur est manquant ou incorrect
+        '404':
+          description: Aucun utilisateur trouvé pour cet ID
+
+components:
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Identifiant unique de l'utilisateur
+        name:
+          type: string
+          description: Nom de l'utilisateur
+        email:
+          type: string
+          description: Email de l'utilisateur
+        role:
+          type: string
+          description: Rôle de l'utilisateur (admin, utilisateur, etc.)
+          enum:
+            - admin
+            - user
+      example:
+        id: 1
+        name: "John Doe"
+        email: "john.doe@example.com"
+        role: "user"
